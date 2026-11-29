@@ -5,7 +5,7 @@ export function BrandMark({ className }) {
   return (
     <span aria-hidden="true" className={cn('relative grid size-8 place-items-center rounded-full bg-foreground text-background', className)}>
       <ShieldCheck className="size-4" strokeWidth={2.25} />
-      <span className="absolute -right-0.5 -top-0.5 size-2.5 rounded-full bg-violet ring-2 ring-background" />
+      <span className="absolute -right-0.5 -top-0.5 size-2.5 rounded-full bg-brand ring-2 ring-background" />
     </span>
   )
 }

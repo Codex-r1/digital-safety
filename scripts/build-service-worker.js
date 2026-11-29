@@ -1,7 +1,12 @@
 import { createHash } from 'node:crypto'
 import { readFile, readdir, writeFile } from 'node:fs/promises'
 
-const assets = (await readdir('dist/assets')).sort().map((name) => `/assets/${name}`)
+// Pre-cache everything except font subsets the content never uses (English and Swahili need Latin only).
+// Those still load from the network if a page ever needs them.
+const unusedFontSubset = /-(cyrillic|cyrillic-ext|greek|vietnamese|symbols\d*)-.*\.woff2$/
+const assets = (await readdir('dist/assets')).sort()
+  .filter((name) => !unusedFontSubset.test(name))
+  .map((name) => `/assets/${name}`)
 const paths = ['/index.html', '/manifest.webmanifest', '/icon-192.png', '/icon-512.png', ...assets]
 const hash = createHash('sha256')
 for (const path of paths) {

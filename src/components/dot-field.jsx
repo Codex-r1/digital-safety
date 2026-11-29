@@ -31,7 +31,7 @@ export function DotField({ className, shield = true, shieldX = 0.5, shieldY = 0.
     const canvas = ref.current
     const ctx = canvas.getContext('2d')
     const css = getComputedStyle(document.documentElement)
-    const violet = css.getPropertyValue('--violet').trim()
+    const brand = css.getPropertyValue('--brand').trim()
     const spark = css.getPropertyValue('--spark').trim()
     const light = document.documentElement.classList.contains('light')
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -98,7 +98,7 @@ export function DotField({ className, shield = true, shieldX = 0.5, shieldY = 0.
       if (shield) {
         const size = Math.min(width, height) * shieldScale
         const g = ctx.createRadialGradient(width * shieldX, height * shieldY, 0, width * shieldX, height * shieldY, size * 0.85)
-        g.addColorStop(0, violet)
+        g.addColorStop(0, brand)
         g.addColorStop(1, 'transparent')
         ctx.globalAlpha = light ? 0.12 : 0.2
         ctx.fillStyle = g
@@ -108,7 +108,7 @@ export function DotField({ className, shield = true, shieldX = 0.5, shieldY = 0.
         const pulse = 0.5 + 0.5 * Math.sin(t * 0.0016 + p.x * 0.045 + p.y * 0.03)
         let r = 1
         let alpha = 1
-        let color = violet
+        let color = brand
         let y = p.y
         if (p.kind === 'shield') { r = 0.7 + pulse * 0.9; alpha = 0.35 + pulse * 0.5; if (p.seed > 0.93) color = spark }
         else if (p.kind === 'edge') { r = 1.35; alpha = 0.95 }

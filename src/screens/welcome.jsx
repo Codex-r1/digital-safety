@@ -68,7 +68,7 @@ export function Welcome() {
           <button type="submit"
             className="group mt-2 flex h-15 w-full items-center justify-between rounded-full bg-primary pl-7 pr-2 text-[1.05rem] font-medium text-primary-foreground transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2">
             Start your journey
-            <span className="grid size-11 place-items-center rounded-full bg-violet text-white transition-transform group-hover:translate-x-0.5">
+            <span className="grid size-11 place-items-center rounded-full bg-brand text-white transition-transform group-hover:translate-x-0.5">
               <ArrowRight className="size-5" aria-hidden="true" />
             </span>
           </button>

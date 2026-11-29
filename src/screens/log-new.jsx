@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Minus, Plus, ShieldCheck } from 'lucide-react'
+import { Minus, Plus } from 'lucide-react'
 import { toast } from 'sonner'
 import { BackLink, PageHeader } from '@/components/page-header'
 import { Button } from '@/components/ui/button'
@@ -19,7 +19,7 @@ const NONE = '__none'
 function Field({ id, label, hint, error, children }) {
   return (
     <div className="grid gap-2">
-      <Label htmlFor={id}>{label}</Label>
+      <Label htmlFor={id} className="text-[0.95rem] font-medium">{label}</Label>
       {children}
       {error ? <p id={`${id}-error`} className="text-sm font-semibold text-destructive">{error}</p>
         : hint && <p id={`${id}-hint`} className="text-sm text-muted-foreground">{hint}</p>}
@@ -78,14 +78,14 @@ export function LogNew({ missionId }) {
   return (
     <div>
       <BackLink to="log">Activity log</BackLink>
-      <PageHeader eyebrow="Document" title="Log an activity" />
+      <PageHeader title="Log an activity" className="mb-6" />
 
-      <div className="mb-6 flex gap-3 rounded-2xl border border-success/30 bg-success/8 p-4 text-sm leading-relaxed">
-        <ShieldCheck className="size-5 shrink-0 text-success" aria-hidden="true" />
-        <p><strong>Keep it anonymous.</strong> Don&apos;t include names, phone numbers, photos or personal stories of anyone you reached. This log is not for reporting incidents.</p>
+      <div className="mb-8 border-l-2 border-success pl-5 leading-relaxed">
+        <p className="label-mono mb-1.5 text-success">Keep it anonymous</p>
+        <p className="text-[0.98rem] text-muted-foreground">Don&apos;t include names, phone numbers, photos or personal stories of anyone you reached. This log is not for reporting incidents.</p>
       </div>
 
-      <form onSubmit={submit} noValidate className="grid gap-6">
+      <form onSubmit={submit} noValidate className="grid gap-7">
         <Field id="mission" label="Mission" error={errors.mission}>
           <Select value={mission} onValueChange={(value) => { setMission(value); setCommitment('') }}>
             <SelectTrigger id="mission" aria-invalid={Boolean(errors.mission)}><SelectValue placeholder="Choose a mission" /></SelectTrigger>
@@ -110,15 +110,15 @@ export function LogNew({ missionId }) {
         </div>
 
         <Field id="reach" label="About how many people took part?" hint="An estimate is fine. Don't count yourself." error={errors.reach}>
-          <div className="flex items-center gap-2">
-            <Button type="button" variant="outline" size="icon" className="size-12" aria-label="One fewer" onClick={() => setReach((r) => Math.max(1, (r || 1) - 1))}><Minus /></Button>
+          <div className="flex flex-wrap items-center gap-2">
+            <Button type="button" variant="outline" size="icon" className="size-12 shrink-0" aria-label="One fewer" onClick={() => setReach((r) => Math.max(1, (r || 1) - 1))}><Minus /></Button>
             <Input id="reach" type="number" inputMode="numeric" min={1} max={500} value={Number.isNaN(reach) ? '' : reach}
               onChange={(e) => setReach(e.target.value === '' ? NaN : Number(e.target.value))}
-              className="w-24 text-center font-display text-xl font-bold tabular-nums" aria-invalid={Boolean(errors.reach)} />
-            <Button type="button" variant="outline" size="icon" className="size-12" aria-label="One more" onClick={() => setReach((r) => Math.min(500, (r || 0) + 1))}><Plus /></Button>
-            <div className="ml-auto hidden gap-1.5 sm:flex">
+              className="w-24 rounded-full text-center text-2xl font-light tabular-nums" aria-invalid={Boolean(errors.reach)} />
+            <Button type="button" variant="outline" size="icon" className="size-12 shrink-0" aria-label="One more" onClick={() => setReach((r) => Math.min(500, (r || 0) + 1))}><Plus /></Button>
+            <div className="flex gap-1.5 sm:ml-auto" aria-label="Quick amounts">
               {[5, 10, 20, 30].map((n) => (
-                <Button key={n} type="button" size="sm" variant={reach === n ? 'default' : 'secondary'} onClick={() => setReach(n)}>{n}</Button>
+                <Button key={n} type="button" size="sm" variant={reach === n ? 'default' : 'outline'} className="font-mono" onClick={() => setReach(n)}>{n}</Button>
               ))}
             </div>
           </div>

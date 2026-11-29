@@ -1,77 +1,80 @@
-import { ArrowRight, Award, Clock, Lock } from 'lucide-react'
-import { IconTile } from '@/components/icon-tile'
-import { PageHeader } from '@/components/page-header'
-import { ProgressRing } from '@/components/progress-ring'
-import { Badge } from '@/components/ui/badge'
+import { ArrowRight, Check, Lock, RotateCcw } from 'lucide-react'
+import { DotField } from '@/components/dot-field'
+import { pad, PageHeader } from '@/components/page-header'
+import { Progress } from '@/components/ui/progress'
 import { lessons } from '@/content'
-import { lessonIcon } from '@/lib/icons'
 import { href } from '@/lib/router'
 import { isPassed, selectStats, useStore } from '@/lib/store'
 import { cn } from '@/lib/utils'
 
-function LessonStatus({ record }) {
-  if (isPassed(record)) return <Badge variant="success">Done · {record.bestScore}/3</Badge>
-  if (record) return <Badge variant="highlight">Retry quiz</Badge>
-  return <Badge variant="outline" className="text-muted-foreground">Not started</Badge>
+function Status({ record }) {
+  if (isPassed(record)) {
+    return (
+      <span className="flex items-center gap-2 text-sm text-muted-foreground">
+        <span className="font-mono tabular-nums">{record.bestScore}/3</span>
+        <span className="grid size-7 place-items-center rounded-full bg-success/15 text-success"><Check className="size-4" strokeWidth={2.5} /></span>
+        <span className="sr-only">Completed</span>
+      </span>
+    )
+  }
+  if (record) return <span className="flex items-center gap-1.5 text-sm font-medium text-highlight"><RotateCcw className="size-3.5" aria-hidden="true" /> Retry</span>
+  return <ArrowRight className="size-5 text-muted-foreground transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
 }
 
 export function Learn() {
   const state = useStore((s) => s)
   const stats = selectStats(state)
+  const left = stats.total - stats.passed
 
   return (
     <div>
-      <PageHeader eyebrow="Learn" title="Five lessons to Ambassador"
-        description="Each lesson takes about five minutes and ends with a three-question quiz. Get at least two right to complete it." />
+      <PageHeader title="Learn"
+        description="Five short lessons, each with a three-question quiz. Get two or more right to complete a lesson." />
 
-      <div className="mb-5 flex items-center gap-4 rounded-2xl border bg-card p-4">
-        <ProgressRing value={stats.passed} max={stats.total} size={58}>
-          <span className="font-display text-sm font-bold tabular-nums">{stats.passed}/{stats.total}</span>
-        </ProgressRing>
-        <div>
-          <p className="font-display text-lg font-bold">{stats.isAmbassador ? 'All lessons complete' : `${stats.total - stats.passed} lessons to go`}</p>
-          <p className="text-sm text-muted-foreground">Lessons work offline after your first visit.</p>
-        </div>
+      <div className="flex items-end justify-between gap-4">
+        <p className="text-[2.4rem] font-light leading-none tracking-tight tabular-nums">
+          {pad(stats.passed)}<span className="text-muted-foreground">/{pad(stats.total)}</span>
+        </p>
+        <p className="pb-1 text-sm text-muted-foreground">{stats.isAmbassador ? 'All lessons complete' : 'lessons complete'}</p>
       </div>
+      <Progress className="mt-4 h-1" value={(stats.passed / stats.total) * 100} aria-label="Lessons complete" />
 
-      <ul className="grid gap-3 sm:grid-cols-2">
+      <ol className="mt-6">
         {lessons.map((lesson) => {
           const record = state.lessons[lesson.id]
           const done = isPassed(record)
           return (
-            <li key={lesson.id}>
-              <a href={href(`learn/${lesson.id}`)}
-                className={cn('group flex h-full gap-4 rounded-2xl border bg-card p-4 transition-colors hover:bg-accent sm:flex-col',
-                  done && 'border-violet/25')}>
-                <IconTile icon={lessonIcon(lesson.icon)} done={done} />
-                <div className="flex min-w-0 flex-1 flex-col gap-1.5">
-                  <p className="flex items-center gap-2 text-xs font-semibold text-muted-foreground">
-                    Lesson {lesson.number} <span aria-hidden="true">·</span> <Clock className="size-3.5" aria-hidden="true" /> {lesson.minutes} min
-                  </p>
-                  <h2 className="font-display text-lg font-bold leading-snug">{lesson.title}</h2>
-                  <p className="text-sm leading-relaxed text-muted-foreground">{lesson.summary}</p>
-                  <div className="mt-auto flex items-center justify-between pt-2">
-                    <LessonStatus record={record} />
-                    <ArrowRight className="size-4 text-muted-foreground transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
-                  </div>
+            <li key={lesson.id} className="border-b last:border-b-0">
+              <a href={href(`learn/${lesson.id}`)} className="group -mx-2 flex items-start gap-4 rounded-2xl px-2 py-5 transition-colors hover:bg-accent/60">
+                <span className={cn('pt-0.5 font-mono text-sm tabular-nums', done ? 'text-muted-foreground' : 'text-highlight')}>{pad(lesson.number)}</span>
+                <div className="min-w-0 flex-1">
+                  <h2 className="text-lg font-medium leading-snug tracking-tight">{lesson.title}</h2>
+                  <p className="mt-1 text-[0.95rem] leading-relaxed text-muted-foreground">{lesson.summary}</p>
+                  <p className="label-mono mt-2 text-muted-foreground">{lesson.topic} · {lesson.minutes} min</p>
                 </div>
+                <div className="pt-0.5"><Status record={record} /></div>
               </a>
             </li>
           )
         })}
-      </ul>
+      </ol>
 
-      <a href={href('ambassador')}
-        className={cn('mt-4 flex items-center gap-4 rounded-2xl border p-4 transition-colors',
-          stats.isAmbassador ? 'hero-surface border-transparent' : 'border-dashed bg-card/40 hover:bg-accent')}>
-        <IconTile icon={stats.isAmbassador ? Award : Lock} active={stats.isAmbassador} />
-        <div className="min-w-0 flex-1">
-          <p className="font-display text-lg font-bold">Ambassador certificate</p>
-          <p className={cn('text-sm', stats.isAmbassador ? 'text-muted-foreground' : 'text-muted-foreground')}>
-            {stats.isAmbassador ? 'Unlocked. View and save your certificate.' : 'Unlocks when you complete all five lessons.'}
-          </p>
+      <a href={href('ambassador')} className="group relative mt-8 block h-60 overflow-hidden rounded-[1.75rem] border bg-card">
+        <div className={cn('absolute inset-0', !stats.isAmbassador && 'opacity-35 grayscale')}>
+          <DotField theme={state.theme} shieldX={0.76} shieldY={0.4} shieldScale={0.62} wave={0.72} gap={7} />
         </div>
-        <ArrowRight className="size-4 shrink-0" aria-hidden="true" />
+        <span className="label-mono absolute left-5 top-5 text-muted-foreground">Recognition</span>
+        <div className="glass absolute inset-x-3 bottom-3 flex items-center gap-4 rounded-[1.25rem] p-4 pl-5">
+          <div className="min-w-0 flex-1">
+            <p className="text-lg font-semibold tracking-tight">Ambassador certificate</p>
+            <p className="text-[0.95rem] text-muted-foreground">
+              {stats.isAmbassador ? 'Unlocked. View and save it.' : `Complete ${left} more ${left === 1 ? 'lesson' : 'lessons'} to unlock.`}
+            </p>
+          </div>
+          <span className={cn('grid size-12 shrink-0 place-items-center rounded-full', stats.isAmbassador ? 'bg-primary text-primary-foreground' : 'bg-muted text-muted-foreground')}>
+            {stats.isAmbassador ? <ArrowRight className="size-5" aria-hidden="true" /> : <Lock className="size-4" aria-hidden="true" />}
+          </span>
+        </div>
       </a>
     </div>
   )

@@ -1,24 +1,29 @@
 import { useEffect } from 'react'
-import { CircleDashed, Clock, Flag, LifeBuoy, Lock, MessagesSquare, NotebookPen, Target, Users } from 'lucide-react'
-import { BackLink } from '@/components/page-header'
+import { Lock, NotebookPen } from 'lucide-react'
+import { BackLink, pad, SectionTitle } from '@/components/page-header'
 import { Button } from '@/components/ui/button'
 import { missions } from '@/content'
 import { href } from '@/lib/router'
 import { isPassed, markMissionViewed, useStore } from '@/lib/store'
+import { cn } from '@/lib/utils'
 import { lessonFor } from '@/screens/missions'
 
-function Section({ icon: Icon, title, children }) {
+function NumberedList({ items, tone = 'text-highlight' }) {
   return (
-    <section className="mt-8">
-      <h2 className="mb-3 flex items-center gap-2 text-lg font-bold"><Icon className="size-5 text-highlight" aria-hidden="true" /> {title}</h2>
-      {children}
-    </section>
+    <ol className="border-t">
+      {items.map((item, index) => (
+        <li key={item} className="flex gap-4 border-b py-4 text-[1.05rem] leading-relaxed">
+          <span className={cn('pt-0.5 font-mono text-sm tabular-nums', tone)} aria-hidden="true">{pad(index + 1)}</span>
+          <span>{item}</span>
+        </li>
+      ))}
+    </ol>
   )
 }
 
 export function Mission({ id }) {
   const mission = missions.find((m) => m.id === id)
-  const unlocked = useStore((s) => mission && isPassed(s.lessons[mission.lessonId]))
+  const unlocked = useStore((s) => Boolean(mission && isPassed(s.lessons[mission.lessonId])))
 
   useEffect(() => { if (mission) markMissionViewed(mission.id) }, [mission])
 
@@ -28,75 +33,58 @@ export function Mission({ id }) {
   return (
     <article>
       <BackLink to="missions">Missions</BackLink>
-      <p className="mb-2 text-xs font-bold uppercase tracking-[0.14em] text-highlight">{mission.format}</p>
-      <h1 tabIndex={-1} className="text-[2.3rem] font-extrabold leading-[1.02] outline-none sm:text-5xl">{mission.title}</h1>
-      <div className="mt-4 flex flex-wrap gap-2 text-sm font-semibold">
-        <span className="flex items-center gap-1.5 rounded-full border bg-card px-3 py-1.5"><Clock className="size-4" aria-hidden="true" /> {mission.duration}</span>
-        <span className="flex items-center gap-1.5 rounded-full border bg-card px-3 py-1.5"><Users className="size-4" aria-hidden="true" /> {mission.groupSize}</span>
-      </div>
-      <p className="mt-5 text-lg leading-relaxed text-muted-foreground">{mission.goal}</p>
+      <p className="label-mono text-muted-foreground">{mission.format}</p>
+      <h1 tabIndex={-1} className="mt-3 text-[2.6rem] font-semibold outline-none sm:text-5xl">{mission.title}</h1>
+      <p className="mt-4 text-[1.1rem] leading-relaxed text-muted-foreground">{mission.goal}</p>
+
+      <dl className="mt-6 grid grid-cols-2 border-y">
+        <div className="py-4 pr-4"><dd className="text-2xl font-light tabular-nums">{mission.duration}</dd><dt className="text-sm text-muted-foreground">Time</dt></div>
+        <div className="border-l py-4 pl-4"><dd className="text-2xl font-light tabular-nums">{mission.groupSize.replace(' people', '')}</dd><dt className="text-sm text-muted-foreground">People</dt></div>
+      </dl>
 
       {!unlocked && (
-        <a href={href(`learn/${lesson.id}`)} className="mt-5 flex items-center gap-3 rounded-2xl border border-dashed p-4 hover:bg-accent">
+        <a href={href(`learn/${lesson.id}`)} className="mt-6 flex items-center gap-3 rounded-2xl border border-dashed p-4 transition-colors hover:bg-accent">
           <Lock className="size-5 shrink-0 text-muted-foreground" aria-hidden="true" />
-          <span className="text-sm"><strong>Complete lesson {lesson.number}: {lesson.title}</strong> to log this mission. You can read the guide now.</span>
+          <span className="text-[0.95rem]">Complete <strong className="font-medium">lesson {lesson.number}: {lesson.title}</strong> to log this mission. You can read the guide now.</span>
         </a>
       )}
 
-      <figure className="hero-surface mt-6 rounded-3xl p-6">
-        <figcaption className="text-xs font-bold uppercase tracking-[0.14em] text-highlight">Key message</figcaption>
-        <blockquote className="mt-3 font-display text-2xl font-bold leading-snug sm:text-3xl">&ldquo;{mission.keyMessage}&rdquo;</blockquote>
+      <figure className="mt-10 border-l-2 border-brand pl-5">
+        <figcaption className="label-mono text-muted-foreground">Key message</figcaption>
+        <blockquote className="mt-3 text-[1.75rem] font-semibold leading-tight tracking-tight sm:text-3xl">“{mission.keyMessage}”</blockquote>
       </figure>
 
-      <Section icon={CircleDashed} title="Before you start">
-        <ul className="grid gap-2">
-          {mission.prepare.map((item) => (
-            <li key={item} className="flex gap-3 rounded-2xl border bg-card p-3.5 leading-relaxed">
-              <CircleDashed className="mt-0.5 size-5 shrink-0 text-muted-foreground" aria-hidden="true" /> {item}
-            </li>
-          ))}
-        </ul>
-      </Section>
+      <SectionTitle count={pad(mission.prepare.length)}>Before you start</SectionTitle>
+      <NumberedList items={mission.prepare} tone="text-muted-foreground" />
 
-      <Section icon={Target} title="Steps">
-        <ol className="relative grid gap-0">
-          {mission.steps.map((item, index) => (
-            <li key={item} className="relative flex gap-4 pb-5 last:pb-0">
-              {index < mission.steps.length - 1 && <span aria-hidden="true" className="absolute left-[0.9rem] top-8 bottom-0 w-px bg-border" />}
-              <span className="relative grid size-7 shrink-0 place-items-center rounded-full bg-primary font-display text-sm font-bold text-primary-foreground">{index + 1}</span>
-              <p className="pt-0.5 leading-relaxed">{item}</p>
-            </li>
-          ))}
-        </ol>
-      </Section>
+      <SectionTitle count={pad(mission.steps.length)}>Steps</SectionTitle>
+      <NumberedList items={mission.steps} />
 
-      <Section icon={MessagesSquare} title="Discussion prompts">
-        <ul className="grid gap-2">
-          {mission.prompts.map((item) => (
-            <li key={item} className="rounded-2xl rounded-bl-sm border bg-secondary p-3.5 font-semibold leading-relaxed">{item}</li>
-          ))}
-        </ul>
-      </Section>
+      <SectionTitle count={pad(mission.prompts.length)}>Discussion prompts</SectionTitle>
+      <ul className="grid gap-2">
+        {mission.prompts.map((item) => (
+          <li key={item} className="w-fit max-w-[92%] rounded-3xl rounded-bl-md bg-secondary px-4 py-3 text-[1.05rem] leading-relaxed">{item}</li>
+        ))}
+      </ul>
 
-      <Section icon={Flag} title="Call to action">
-        <p className="rounded-2xl border-2 border-violet/50 bg-violet/8 p-4 font-display text-xl font-bold leading-snug">{mission.callToAction}</p>
-      </Section>
+      <SectionTitle>Call to action</SectionTitle>
+      <p className="rounded-3xl bg-brand/12 p-5 text-xl font-semibold leading-snug tracking-tight">{mission.callToAction}</p>
 
       {mission.safety && (
-        <div className="mt-6 flex gap-3 rounded-2xl border border-success/30 bg-success/8 p-4 leading-relaxed">
-          <LifeBuoy className="mt-0.5 size-5 shrink-0 text-success" aria-hidden="true" />
-          <p><strong>Safeguarding: </strong>{mission.safety}</p>
+        <div className="mt-6 border-l-2 border-success pl-5 leading-relaxed">
+          <p className="label-mono mb-1.5 text-success">Safeguarding</p>
+          <p className="text-[1.05rem]">{mission.safety}</p>
         </div>
       )}
 
-      <div className="no-print fixed inset-x-0 bottom-[calc(4.6rem+env(safe-area-inset-bottom))] z-30 px-4 lg:bottom-6 lg:left-[17rem]">
-        <div className="mx-auto max-w-2xl lg:max-w-3xl lg:px-6">
+      <div className="no-print fixed inset-x-3 bottom-[calc(max(0.75rem,env(safe-area-inset-bottom))+4.75rem)] z-30 lg:bottom-6 lg:left-[calc(16rem+0.75rem)]">
+        <div className="glass mx-auto max-w-2xl rounded-full p-1.5 shadow-[0_12px_40px_-12px_rgb(0_0_0/0.45)] lg:max-w-3xl">
           {unlocked
-            ? <Button asChild size="lg" className="w-full shadow-2xl"><a href={href(`log/new/${mission.id}`)}><NotebookPen /> Log this activity</a></Button>
-            : <Button asChild size="lg" variant="secondary" className="w-full shadow-2xl"><a href={href(`learn/${lesson.id}`)}>Start lesson {lesson.number} to unlock</a></Button>}
+            ? <Button asChild size="lg" className="h-13 w-full"><a href={href(`log/new/${mission.id}`)}><NotebookPen /> Log this activity</a></Button>
+            : <Button asChild size="lg" variant="ghost" className="h-13 w-full"><a href={href(`learn/${lesson.id}`)}>Start lesson {lesson.number} to unlock</a></Button>}
         </div>
       </div>
-      <div className="h-20" aria-hidden="true" />
+      <div className="h-24" aria-hidden="true" />
     </article>
   )
 }

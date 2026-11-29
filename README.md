@@ -38,10 +38,11 @@ Open the preview, wait for the service worker to activate, then switch the netwo
 ## Design system
 
 - **Tailwind CSS v4 with shadcn/ui components** (`components.json`, `src/components/ui`). Add more with `npx shadcn@latest add <component>`.
-- **Tokens** live in `src/index.css`. The dark "night" theme is the default; `.light` on `<html>` switches to the light theme. Use semantic classes (`bg-card`, `text-muted-foreground`, `text-highlight`) rather than raw colours.
-- **Palette:** deep ink background, a marigold signal colour (`primary`), and mint for success. `highlight` is the accessible text version of the primary colour in each theme.
-- **Type:** Bricolage Grotesque for display, Atkinson Hyperlegible Next for body text (designed for readability). Both are bundled so they work offline.
-- **Layout:** a bottom tab bar on phones and a sidebar on desktop. Lessons open full-screen with a step progress bar.
+- **Tokens** live in `src/index.css`. Dark is the default theme; `.light` on `<html>` switches to light, using the header toggle or the Me screen.
+- **Palette:** warm neutrals (warm brown-black and warm paper) with one accent. `brand` is terracotta (progress, active states, key messages), `spark` is a small gold accent, and `primary` is the main pill button (cream on dark, near-black on light). Use `text-highlight` for accent-coloured text, because it meets contrast in both themes.
+- **Type:** Geist for headings and body text (17px base), and Geist Mono for counters, indexes and labels (`.label-mono`). Both are bundled so they work offline.
+- **Signature visual:** `src/components/dot-field.jsx` draws a particle shield and wave on canvas. It downloads no images, pauses when off-screen, and stays still when reduced motion is on. Use it only for big moments (welcome, home, certificate) and keep lesson screens calm.
+- **Patterns:** hairline lists with mono indexes instead of cards, large thin numbers for stats, grouped settings lists, pill buttons, and a floating frosted tab bar on phones (a sidebar on desktop).
 
 ## Data and sync
 

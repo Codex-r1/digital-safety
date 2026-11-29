@@ -73,7 +73,7 @@ function Profile({ profile, isAmbassador }) {
   }
   return (
     <div className="mt-6 flex items-center gap-4 rounded-2xl border bg-card p-4">
-      <span aria-hidden="true" className="grid size-14 shrink-0 place-items-center rounded-full bg-linear-135 from-violet to-spark text-xl font-semibold text-white">
+      <span aria-hidden="true" className="grid size-14 shrink-0 place-items-center rounded-full bg-linear-135 from-brand to-spark text-xl font-semibold text-white">
         {profile.name.slice(0, 1).toUpperCase()}
       </span>
       <div className="min-w-0 flex-1">

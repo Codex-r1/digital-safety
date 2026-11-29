@@ -112,7 +112,7 @@ export function Home() {
                 {isDone
                   ? <span className="grid size-7 place-items-center rounded-full bg-success/15 text-success"><Check className="size-4" strokeWidth={2.5} /><span className="sr-only">Done</span></span>
                   : isCurrent
-                    ? <span className="flex items-center gap-2 text-sm font-medium text-highlight"><span className="size-2 animate-pulse rounded-full bg-violet" aria-hidden="true" />Now</span>
+                    ? <span className="flex items-center gap-2 text-sm font-medium text-highlight"><span className="size-2 animate-pulse rounded-full bg-brand" aria-hidden="true" />Now</span>
                     : <span className="text-sm text-muted-foreground" aria-hidden="true">—</span>}
               </li>
             )

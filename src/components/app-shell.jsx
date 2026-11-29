@@ -37,7 +37,7 @@ export function AppShell({ section, immersive, children }) {
                 active === id && 'bg-foreground/[0.07] text-foreground',
               )}>
               <Icon className="size-[1.15rem]" strokeWidth={1.75} /> {label}
-              {active === id && <span className="ml-auto size-1.5 rounded-full bg-violet" aria-hidden="true" />}
+              {active === id && <span className="ml-auto size-1.5 rounded-full bg-brand" aria-hidden="true" />}
             </a>
           ))}
         </nav>

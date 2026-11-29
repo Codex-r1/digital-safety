@@ -11,7 +11,7 @@ const badgeVariants = cva(
         secondary: 'border-transparent bg-secondary text-secondary-foreground',
         outline: 'text-foreground',
         success: 'border-success/30 bg-success/12 text-success',
-        highlight: 'border-violet/30 bg-violet/12 text-highlight',
+        highlight: 'border-brand/30 bg-brand/12 text-highlight',
         spark: 'border-spark/30 bg-spark/12 text-foreground',
       },
     },

@@ -41,7 +41,7 @@ function useTheme() {
   const theme = useStore((s) => s.theme)
   useEffect(() => {
     document.documentElement.classList.toggle('light', theme === 'light')
-    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'light' ? '#f8f5ee' : '#11141f')
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'light' ? '#f9f6f0' : '#17120f')
   }, [theme])
   return theme
 }
