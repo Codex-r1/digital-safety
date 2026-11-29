@@ -16,6 +16,10 @@ self.addEventListener('install', (event) => {
   event.waitUntil(caches.open(cacheName).then((cache) => cache.addAll(paths)))
 })
 
+self.addEventListener('message', (event) => {
+  if (event.data === 'SKIP_WAITING') self.skipWaiting()
+})
+
 self.addEventListener('activate', (event) => {
   event.waitUntil((async () => {
     for (const name of await caches.keys()) {
@@ -33,12 +37,12 @@ self.addEventListener('fetch', (event) => {
   if (request.mode === 'navigate' && ['/', '/index.html'].includes(url.pathname)) {
     event.respondWith(fetch(request).catch(async () => {
       const cache = await caches.open(cacheName)
-      return (await cache.match('/index.html')) ?? Response.error()
+      return (await cache.match('/index.html', { ignoreVary: true })) ?? Response.error()
     }))
   } else if (paths.includes(url.pathname)) {
     event.respondWith((async () => {
       const cache = await caches.open(cacheName)
-      return (await cache.match(request)) ?? fetch(request)
+      return (await cache.match(url.pathname, { ignoreVary: true })) ?? fetch(request)
     })())
   }
 })
