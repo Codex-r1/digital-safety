@@ -42,7 +42,7 @@ export function Learn() {
             <li key={lesson.id}>
               <a href={href(`learn/${lesson.id}`)}
                 className={cn('group flex h-full gap-4 rounded-2xl border bg-card p-4 transition-colors hover:bg-accent sm:flex-col',
-                  done && 'border-primary/25')}>
+                  done && 'border-violet/25')}>
                 <IconTile icon={lessonIcon(lesson.icon)} done={done} />
                 <div className="flex min-w-0 flex-1 flex-col gap-1.5">
                   <p className="flex items-center gap-2 text-xs font-semibold text-muted-foreground">
@@ -67,7 +67,7 @@ export function Learn() {
         <IconTile icon={stats.isAmbassador ? Award : Lock} active={stats.isAmbassador} />
         <div className="min-w-0 flex-1">
           <p className="font-display text-lg font-bold">Ambassador certificate</p>
-          <p className={cn('text-sm', stats.isAmbassador ? 'text-white/75' : 'text-muted-foreground')}>
+          <p className={cn('text-sm', stats.isAmbassador ? 'text-muted-foreground' : 'text-muted-foreground')}>
             {stats.isAmbassador ? 'Unlocked. View and save your certificate.' : 'Unlocks when you complete all five lessons.'}
           </p>
         </div>

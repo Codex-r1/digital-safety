@@ -15,7 +15,7 @@ export function IconTile({ icon: Icon, active = false, done = false, size = 'md'
       className={cn(
         'relative grid shrink-0 place-items-center border bg-linear-to-b from-secondary to-card text-foreground/85 transition-shadow',
         sizes[size],
-        (active || done) && 'tile-glow border-primary/60 from-primary/20 to-primary/5 text-highlight',
+        (active || done) && 'tile-glow border-violet/60 from-violet/20 to-violet/5 text-highlight',
         className,
       )}
     >

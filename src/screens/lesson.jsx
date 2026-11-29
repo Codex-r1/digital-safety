@@ -14,7 +14,7 @@ import { recordQuiz } from '@/lib/store'
 import { cn } from '@/lib/utils'
 
 const kinds = {
-  idea: { label: 'Key idea', icon: Lightbulb, tone: 'text-highlight bg-primary/12 border-primary/25' },
+  idea: { label: 'Key idea', icon: Lightbulb, tone: 'text-highlight bg-violet/12 border-violet/25' },
   flags: { label: 'Warning signs', icon: TriangleAlert, tone: 'text-destructive bg-destructive/10 border-destructive/25' },
   do: { label: 'What to do', icon: ListChecks, tone: 'text-success bg-success/10 border-success/25' },
   story: { label: 'Think it through', icon: MessagesSquare, tone: 'text-foreground bg-secondary border-border' },
@@ -36,7 +36,7 @@ function LearningCard({ card }) {
       <Chip kind={card.kind} />
       <h2 className="mt-4 text-[1.9rem] font-bold leading-[1.1] sm:text-4xl">{card.title}</h2>
       {card.body && (
-        <p className={cn('mt-4 text-lg leading-relaxed', card.kind === 'story' && 'rounded-2xl border-l-4 border-primary bg-card p-4')}>
+        <p className={cn('mt-4 text-lg leading-relaxed', card.kind === 'story' && 'rounded-2xl border-l-4 border-violet bg-card p-4')}>
           {card.body}
         </p>
       )}
@@ -79,13 +79,13 @@ function Question({ item, index, total, selected, checked, onSelect }) {
             <RadioGroupItem key={choice} value={String(choiceIndex)}
               className={cn(
                 'group flex min-h-15 w-full items-center gap-3 rounded-2xl border-2 bg-card p-3.5 text-left text-[1.02rem] font-semibold transition-colors',
-                'hover:bg-accent focus-visible:outline-2 data-[state=checked]:border-primary data-[state=checked]:bg-primary/10 disabled:cursor-default',
+                'hover:bg-accent focus-visible:outline-2 data-[state=checked]:border-violet data-[state=checked]:bg-violet/10 disabled:cursor-default',
                 isAnswer && 'border-success bg-success/12 data-[state=checked]:border-success data-[state=checked]:bg-success/12',
                 isWrongPick && 'border-destructive bg-destructive/10 data-[state=checked]:border-destructive data-[state=checked]:bg-destructive/10',
                 checked && !isAnswer && !isWrongPick && 'opacity-60',
               )}>
               <span className={cn('grid size-8 shrink-0 place-items-center rounded-full border text-sm font-bold',
-                'group-data-[state=checked]:border-primary group-data-[state=checked]:bg-primary group-data-[state=checked]:text-primary-foreground',
+                'group-data-[state=checked]:border-violet group-data-[state=checked]:bg-primary group-data-[state=checked]:text-primary-foreground',
                 isAnswer && 'border-success bg-success text-background group-data-[state=checked]:border-success group-data-[state=checked]:bg-success group-data-[state=checked]:text-background',
                 isWrongPick && 'border-destructive bg-destructive text-white group-data-[state=checked]:border-destructive group-data-[state=checked]:bg-destructive group-data-[state=checked]:text-white')}>
                 {isAnswer ? <CircleCheck className="size-4" /> : isWrongPick ? <CircleX className="size-4" /> : String.fromCharCode(65 + choiceIndex)}
@@ -190,7 +190,7 @@ export function Lesson({ id }) {
         <div className="flex flex-1 gap-1" role="progressbar" aria-label="Lesson progress" aria-valuemin={0} aria-valuemax={progress} aria-valuenow={step}>
           {steps.slice(1).map((s, index) => (
             <span key={index} className={cn('h-1.5 flex-1 rounded-full transition-colors',
-              index < step ? (s.type === 'quiz' ? 'bg-success' : 'bg-primary') : 'bg-muted')} />
+              index < step ? (s.type === 'quiz' ? 'bg-success' : 'bg-violet') : 'bg-muted')} />
           ))}
         </div>
         <span className="w-10 text-right text-xs font-semibold tabular-nums text-muted-foreground">{step}/{progress}</span>

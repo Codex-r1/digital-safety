@@ -44,7 +44,7 @@ export function Mission({ id }) {
       )}
 
       <figure className="hero-surface mt-6 rounded-3xl p-6">
-        <figcaption className="text-xs font-bold uppercase tracking-[0.14em] text-[oklch(0.86_0.14_80)]">Key message</figcaption>
+        <figcaption className="text-xs font-bold uppercase tracking-[0.14em] text-highlight">Key message</figcaption>
         <blockquote className="mt-3 font-display text-2xl font-bold leading-snug sm:text-3xl">&ldquo;{mission.keyMessage}&rdquo;</blockquote>
       </figure>
 
@@ -79,7 +79,7 @@ export function Mission({ id }) {
       </Section>
 
       <Section icon={Flag} title="Call to action">
-        <p className="rounded-2xl border-2 border-primary/50 bg-primary/8 p-4 font-display text-xl font-bold leading-snug">{mission.callToAction}</p>
+        <p className="rounded-2xl border-2 border-violet/50 bg-violet/8 p-4 font-display text-xl font-bold leading-snug">{mission.callToAction}</p>
       </Section>
 
       {mission.safety && (

@@ -1,88 +1,82 @@
 import { useState } from 'react'
-import { ArrowRight, Lock, NotebookPen, ShieldCheck, Smartphone } from 'lucide-react'
-import { BrandMark } from '@/components/brand'
-import { IconTile } from '@/components/icon-tile'
+import { ArrowRight } from 'lucide-react'
+import { Brand } from '@/components/brand'
+import { DotField } from '@/components/dot-field'
 import { ThemeToggle } from '@/components/theme-toggle'
-import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
-import { journey, lessons } from '@/content'
-import { lessonIcon } from '@/lib/icons'
-import { saveProfile } from '@/lib/store'
+import { saveProfile, useStore } from '@/lib/store'
 
-// Loose constellation of tiles, echoing a "threat map" but in a calm, hopeful palette.
-const constellation = [
-  { lesson: 0, className: 'left-[4%] top-[18%] -rotate-6' },
-  { lesson: 1, className: 'left-[24%] top-[0%] rotate-3' },
-  { lesson: 2, className: 'right-[24%] top-[2%] -rotate-3' },
-  { lesson: 3, className: 'right-[4%] top-[20%] rotate-6' },
-  { lesson: 4, className: 'left-[16%] bottom-[0%] rotate-2' },
+const facts = [
+  ['05', 'short lessons'],
+  ['05', 'group missions'],
+  ['~30', 'minutes to learn'],
 ]
 
 export function Welcome() {
+  const theme = useStore((s) => s.theme)
   const [name, setName] = useState('')
   const [unit, setUnit] = useState('')
 
   return (
-    <div className="mx-auto flex min-h-dvh w-full max-w-lg flex-col px-5 pb-10 pt-safe">
-      <div className="flex h-16 items-center justify-between">
-        <span className="flex items-center gap-2 font-display font-bold"><BrandMark className="size-8" /> Digital Safety Ambassador</span>
-        <ThemeToggle />
-      </div>
-
-      <div className="relative mx-auto mt-4 h-52 w-full max-w-sm" aria-hidden="true">
-        <div className="absolute left-1/2 top-1/2 size-56 -translate-x-1/2 -translate-y-1/2 rounded-full bg-primary/10 blur-3xl" />
-        {constellation.map(({ lesson, className }) => (
-          <div key={lesson} className={`absolute ${className}`}>
-            <IconTile icon={lessonIcon(lessons[lesson].icon)} size="md" />
-          </div>
-        ))}
-        <div className="absolute bottom-[4%] right-[14%] rotate-[-4deg]"><IconTile icon={NotebookPen} size="sm" /></div>
-        <div className="absolute left-1/2 top-[56%] -translate-x-1/2 -translate-y-1/2">
-          <IconTile icon={ShieldCheck} size="lg" active />
+    <div className="min-h-dvh lg:grid lg:grid-cols-[1.1fr_1fr]">
+      {/* Visual */}
+      <div className="relative h-[52dvh] min-h-80 overflow-hidden lg:sticky lg:top-0 lg:h-dvh">
+        <DotField theme={theme} shieldY={0.53} shieldScale={0.56} wave={0.82} />
+        <div className="pt-safe absolute inset-x-0 top-0 flex h-16 items-center justify-between px-5 lg:h-20 lg:px-10">
+          <Brand />
+          <ThemeToggle />
         </div>
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-linear-to-t from-background to-transparent lg:hidden" />
       </div>
 
-      <h1 className="mt-6 text-center text-[2.6rem] font-extrabold leading-[0.98] sm:text-5xl">
-        Safer online,<br /><span className="text-highlight">together.</span>
-      </h1>
-      <p className="mx-auto mt-4 max-w-sm text-center text-[1.05rem] leading-relaxed text-muted-foreground">
-        Learn practical online safety in five short lessons, then lead missions that help your Guide unit and community stay safe.
-      </p>
+      {/* Copy and form */}
+      <div className="relative mx-auto w-full max-w-lg px-5 pb-12 lg:flex lg:max-w-xl lg:flex-col lg:justify-center lg:px-14">
+        <h1 className="text-[2.9rem] font-semibold sm:text-6xl">
+          Safer online,<br />
+          <span className="text-muted-foreground">together.</span>
+        </h1>
+        <p className="mt-5 max-w-md text-[1.1rem] leading-relaxed text-muted-foreground">
+          Learn how to stay safe online in five short lessons. Then lead missions that help your Guide unit and community do the same.
+        </p>
 
-      <ol className="mt-6 flex flex-wrap justify-center gap-1.5" aria-label="How it works">
-        {journey.map((step, index) => (
-          <li key={step.id} className="flex items-center gap-1.5 text-sm font-semibold text-muted-foreground">
-            <span className="rounded-full border bg-card px-3 py-1">{step.label}</span>
-            {index < journey.length - 1 && <ArrowRight className="size-3.5 opacity-50" aria-hidden="true" />}
-          </li>
-        ))}
-      </ol>
+        <dl className="mt-8 grid grid-cols-3 border-y py-4">
+          {facts.map(([value, label], index) => (
+            <div key={label} className={index ? 'border-l pl-4' : ''}>
+              <dd className="font-mono text-lg tabular-nums">{value}</dd>
+              <dt className="text-sm text-muted-foreground">{label}</dt>
+            </div>
+          ))}
+        </dl>
 
-      <form
-        className="mt-8 grid gap-5 rounded-3xl border bg-card p-5 sm:p-6"
-        onSubmit={(event) => {
+        <form className="mt-8 grid gap-5" onSubmit={(event) => {
           event.preventDefault()
           if (!name.trim()) return
           saveProfile({ name, unit })
           window.location.hash = '/home'
-        }}
-      >
-        <div className="grid gap-2">
-          <Label htmlFor="name">What should we call you?</Label>
-          <Input id="name" autoComplete="given-name" required maxLength={40} value={name} onChange={(e) => setName(e.target.value)} placeholder="First name or nickname" />
-          <p className="text-sm text-muted-foreground">Shown on your ambassador certificate.</p>
-        </div>
-        <div className="grid gap-2">
-          <Label htmlFor="unit">Guide unit or group <span className="font-normal text-muted-foreground">(optional)</span></Label>
-          <Input id="unit" maxLength={60} value={unit} onChange={(e) => setUnit(e.target.value)} placeholder="e.g. Nairobi Rangers" />
-        </div>
-        <ul className="grid gap-2.5 text-sm text-muted-foreground">
-          <li className="flex gap-2.5"><Smartphone className="mt-0.5 size-4 shrink-0 text-highlight" aria-hidden="true" /> Your progress is saved on this phone and works offline.</li>
-          <li className="flex gap-2.5"><Lock className="mt-0.5 size-4 shrink-0 text-highlight" aria-hidden="true" /> We never ask for the names, numbers or photos of people you reach.</li>
-        </ul>
-        <Button type="submit" size="lg" className="w-full">Start learning <ArrowRight /></Button>
-      </form>
+        }}>
+          <div className="grid gap-2">
+            <Label htmlFor="name" className="font-medium">What should we call you?</Label>
+            <Input id="name" autoComplete="given-name" required maxLength={40} value={name}
+              onChange={(e) => setName(e.target.value)} placeholder="First name or nickname" />
+          </div>
+          <div className="grid gap-2">
+            <Label htmlFor="unit" className="font-medium">Guide unit or group <span className="text-muted-foreground">(optional)</span></Label>
+            <Input id="unit" maxLength={60} value={unit} onChange={(e) => setUnit(e.target.value)} placeholder="e.g. Nairobi Rangers" />
+          </div>
+
+          <button type="submit"
+            className="group mt-2 flex h-15 w-full items-center justify-between rounded-full bg-primary pl-7 pr-2 text-[1.05rem] font-medium text-primary-foreground transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2">
+            Start your journey
+            <span className="grid size-11 place-items-center rounded-full bg-violet text-white transition-transform group-hover:translate-x-0.5">
+              <ArrowRight className="size-5" aria-hidden="true" />
+            </span>
+          </button>
+          <p className="text-center text-sm leading-relaxed text-muted-foreground">
+            Your progress stays on this phone. We never ask for details of the people you reach.
+          </p>
+        </form>
+      </div>
     </div>
   )
 }

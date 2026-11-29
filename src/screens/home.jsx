@@ -1,185 +1,148 @@
-import { ArrowRight, Award, Check, Compass, LifeBuoy, NotebookPen, Plus } from 'lucide-react'
-import { IconTile } from '@/components/icon-tile'
-import { SectionTitle } from '@/components/page-header'
-import { Badge } from '@/components/ui/badge'
-import { Button } from '@/components/ui/button'
-import { Progress } from '@/components/ui/progress'
-import { journey, lessons, missions, supportContacts } from '@/content'
-import { lessonIcon } from '@/lib/icons'
+import { ArrowRight, ArrowUpRight, Check } from 'lucide-react'
+import { DotField } from '@/components/dot-field'
+import { journey, missions, supportContacts } from '@/content'
 import { href } from '@/lib/router'
-import { isPassed, nextLesson, selectStats, useStore } from '@/lib/store'
+import { nextLesson, selectStats, useStore } from '@/lib/store'
 import { cn } from '@/lib/utils'
 
-function useNextStep() {
-  const state = useStore((s) => s)
-  const stats = selectStats(state)
+const pad = (n) => String(n).padStart(2, '0')
+
+const journeyDetail = {
+  learn: 'Pass the five lessons',
+  plan: 'Open a mission guide',
+  advocate: 'Lead an activity with your group',
+  document: 'Log your reach',
+  improve: 'Share a recommendation',
+}
+
+function useNextStep(state, stats) {
   const lesson = nextLesson(state)
   if (lesson) {
-    const started = Object.keys(state.lessons).length > 0
     return {
-      eyebrow: `Lesson ${lesson.number} of ${stats.total}`,
+      label: `Up next · Lesson ${pad(lesson.number)} / ${pad(stats.total)}`,
       title: lesson.title,
       body: lesson.summary,
-      action: started ? 'Continue learning' : 'Start first lesson',
       to: `learn/${lesson.id}`,
-      icon: lessonIcon(lesson.icon),
+      action: Object.keys(state.lessons).length ? 'Continue' : 'Start',
     }
   }
   const unlogged = missions.find((m) => !state.logs.some((log) => log.missionId === m.id))
-  if (!stats.activities) {
-    return {
-      eyebrow: 'You are an Ambassador',
-      title: 'Lead your first mission',
-      body: 'Pick a mission guide, run a short activity with your group, then log your reach.',
-      action: 'Choose a mission', to: 'missions', icon: Compass,
-    }
-  }
   return {
-    eyebrow: 'Keep the momentum',
-    title: unlogged ? unlogged.title : 'Run another mission',
-    body: unlogged ? unlogged.goal : 'Every conversation helps. Repeat a favourite mission with a new group.',
-    action: 'Open mission', to: unlogged ? `missions/${unlogged.id}` : 'missions', icon: Compass,
-  }
-}
-
-function journeyProgress(state, stats) {
-  return {
-    learn: stats.isAmbassador,
-    plan: state.viewedMissions.length > 0,
-    advocate: stats.activities > 0,
-    document: stats.activities > 0,
-    improve: stats.recommendations > 0,
+    label: stats.activities ? 'Keep going · Mission' : 'You are an Ambassador',
+    title: stats.activities ? (unlogged?.title ?? 'Run another mission') : 'Lead your first mission',
+    body: stats.activities ? (unlogged?.goal ?? 'Repeat a favourite mission with a new group.') : 'Pick a guide, run a short activity, then log your reach.',
+    to: unlogged ? `missions/${unlogged.id}` : 'missions',
+    action: 'Open',
   }
 }
 
 export function Home() {
   const state = useStore((s) => s)
   const stats = selectStats(state)
-  const next = useNextStep()
-  const done = journeyProgress(state, stats)
+  const next = useNextStep(state, stats)
+  const done = {
+    learn: stats.isAmbassador,
+    plan: state.viewedMissions.length > 0,
+    advocate: stats.activities > 0,
+    document: stats.activities > 0,
+    improve: stats.recommendations > 0,
+  }
   const currentIndex = journey.findIndex((step) => !done[step.id])
+  const completed = journey.filter((step) => done[step.id]).length
 
   return (
     <div>
-      <div className="mb-5 flex items-center justify-between gap-3">
+      <div className="flex items-end justify-between gap-4 pt-2">
         <div>
-          <p className="text-sm font-semibold text-muted-foreground">Habari,</p>
-          <h1 tabIndex={-1} className="text-3xl font-extrabold outline-none sm:text-4xl">{state.profile.name}</h1>
+          <p className="text-muted-foreground">Habari,</p>
+          <h1 tabIndex={-1} className="text-[2.6rem] font-semibold outline-none sm:text-5xl">{state.profile.name}</h1>
         </div>
-        {stats.isAmbassador
-          ? <Badge variant="highlight" className="py-1"><Award /> Ambassador</Badge>
-          : <Badge variant="outline" className="py-1 text-muted-foreground">In training</Badge>}
+        <span className={cn('label-mono mb-2 rounded-full px-3 py-1.5', stats.isAmbassador ? 'bg-spark/15 text-foreground' : 'glass text-muted-foreground')}>
+          {stats.isAmbassador ? '★ Ambassador' : 'In training'}
+        </span>
       </div>
 
-      {/* Next step */}
-      <section className="hero-surface relative overflow-hidden rounded-3xl p-5 sm:p-7" aria-label="Next step">
-        <div className="flex items-start justify-between gap-4">
-          <div className="min-w-0">
-            <p className="text-xs font-bold uppercase tracking-[0.14em] text-[oklch(0.86_0.14_80)]">{next.eyebrow}</p>
-            <h2 className="mt-2 text-[1.75rem] font-bold leading-[1.08] sm:text-3xl">{next.title}</h2>
+      {/* Next step: the one visual moment on this screen */}
+      <a href={href(next.to)} aria-label={`${next.action}: ${next.title}`}
+        className="group relative mt-6 block h-[22rem] overflow-hidden rounded-[1.75rem] border bg-card sm:h-96">
+        <DotField theme={state.theme} shieldX={0.72} shieldY={0.36} shieldScale={0.56} wave={0.62} gap={7} />
+        <span className="label-mono absolute left-5 top-5 text-muted-foreground">{next.label}</span>
+        <div className="glass absolute inset-x-3 bottom-3 flex items-center gap-4 rounded-[1.25rem] p-4 pl-5">
+          <div className="min-w-0 flex-1">
+            <p className="text-xl font-semibold leading-snug tracking-tight">{next.title}</p>
+            <p className="mt-1 line-clamp-2 text-[0.95rem] leading-snug text-muted-foreground">{next.body}</p>
           </div>
-          <IconTile icon={next.icon} active className="border-white/15 from-white/15 to-white/5 text-[oklch(0.86_0.14_80)]" />
+          <span className="grid size-12 shrink-0 place-items-center rounded-full bg-primary text-primary-foreground transition-transform group-hover:translate-x-0.5">
+            <ArrowRight className="size-5" aria-hidden="true" />
+          </span>
         </div>
-        <p className="mt-3 max-w-md leading-relaxed text-white/75">{next.body}</p>
-        {!stats.isAmbassador && (
-          <div className="mt-5 flex items-center gap-3">
-            <Progress value={(stats.passed / stats.total) * 100} className="bg-white/12" />
-            <span className="shrink-0 text-sm font-semibold tabular-nums text-white/80">{stats.passed}/{stats.total}</span>
-          </div>
-        )}
-        <Button asChild size="lg" className="mt-5 w-full sm:w-auto">
-          <a href={href(next.to)}>{next.action} <ArrowRight /></a>
-        </Button>
-      </section>
+      </a>
 
-      {/* Journey */}
-      <SectionTitle>Your ambassador journey</SectionTitle>
-      <ol className="grid grid-cols-5 gap-1 rounded-2xl border bg-card p-3 sm:p-4">
-        {journey.map((step, index) => {
-          const isDone = done[step.id]
-          const isCurrent = index === currentIndex
-          return (
-            <li key={step.id} className="relative flex flex-col items-center gap-2 text-center">
-              {index > 0 && (
-                <span aria-hidden="true" className={cn('absolute right-1/2 top-4 h-0.5 w-full -translate-y-1/2',
-                  done[journey[index - 1].id] ? 'bg-success/60' : 'bg-border')} />
-              )}
-              <span className={cn('relative grid size-8 place-items-center rounded-full border-2 bg-card text-xs font-bold',
-                isDone && 'border-success bg-success text-background',
-                isCurrent && 'border-primary text-highlight shadow-[0_0_0_4px_var(--glow)]',
-                !isDone && !isCurrent && 'text-muted-foreground')}>
-                {isDone ? <Check className="size-4" strokeWidth={3} /> : index + 1}
-              </span>
-              <span className={cn('text-[0.72rem] font-semibold sm:text-sm', isCurrent ? 'text-foreground' : 'text-muted-foreground')}>
-                {step.label}
-                <span className="sr-only">{isDone ? ' (done)' : isCurrent ? ' (current step)' : ''}</span>
-              </span>
-            </li>
-          )
-        })}
-      </ol>
-
-      {/* Stats */}
-      <SectionTitle>Your impact</SectionTitle>
-      <dl className="grid grid-cols-3 gap-3">
+      {/* Impact */}
+      <dl className="mt-8 grid grid-cols-3 border-y">
         {[
-          ['Lessons', `${stats.passed}/${stats.total}`],
-          ['Missions', stats.activities],
-          ['People reached', stats.reach],
-        ].map(([label, value]) => (
-          <div key={label} className="rounded-2xl border bg-card p-4">
-            <dd className="font-display text-3xl font-bold tabular-nums">{value}</dd>
-            <dt className="mt-1 text-xs font-semibold text-muted-foreground sm:text-sm">{label}</dt>
+          [`${stats.passed}/${stats.total}`, 'Lessons'],
+          [stats.activities, 'Missions'],
+          [stats.reach, 'People reached'],
+        ].map(([value, label], index) => (
+          <div key={label} className={cn('py-5', index ? 'border-l pl-4' : 'pr-4')}>
+            <dd className="text-[2.4rem] font-light leading-none tracking-tight tabular-nums">{value}</dd>
+            <dt className="mt-2 text-sm text-muted-foreground">{label}</dt>
           </div>
         ))}
       </dl>
 
-      {/* Quick actions */}
-      <SectionTitle>Quick actions</SectionTitle>
-      <div className="grid grid-cols-2 gap-3">
-        <a href={href('log/new')} className="group flex flex-col gap-4 rounded-2xl border bg-card p-4 transition-colors hover:bg-accent">
-          <IconTile icon={Plus} size="sm" />
-          <span><strong className="block font-display">Log an activity</strong><span className="text-sm text-muted-foreground">Record your reach</span></span>
-        </a>
-        <a href={href('ambassador')} className="group flex flex-col gap-4 rounded-2xl border bg-card p-4 transition-colors hover:bg-accent">
-          <IconTile icon={Award} size="sm" active={stats.isAmbassador} />
-          <span><strong className="block font-display">Certificate</strong><span className="text-sm text-muted-foreground">{stats.isAmbassador ? 'View and save' : `${stats.total - stats.passed} lessons to go`}</span></span>
-        </a>
-      </div>
-
-      {/* Lesson tiles strip */}
-      <SectionTitle action={<a className="text-sm font-semibold text-highlight" href={href('learn')}>All lessons</a>}>Topics</SectionTitle>
-      <div className="flex gap-3 overflow-x-auto pb-2 [scrollbar-width:none]">
-        {lessons.map((lesson) => (
-          <a key={lesson.id} href={href(`learn/${lesson.id}`)} className="flex w-28 shrink-0 flex-col items-center gap-2 rounded-2xl p-2 text-center hover:bg-accent">
-            <IconTile icon={lessonIcon(lesson.icon)} done={isPassed(state.lessons[lesson.id])} />
-            <span className="text-xs font-semibold leading-tight">{lesson.topic}</span>
-          </a>
-        ))}
-      </div>
+      {/* Journey */}
+      <section className="mt-10" aria-labelledby="journey">
+        <div className="flex items-baseline justify-between">
+          <h2 id="journey" className="text-2xl font-semibold">Your journey</h2>
+          <span className="font-mono text-sm tabular-nums text-muted-foreground">{pad(completed)}/{pad(journey.length)}</span>
+        </div>
+        <ol className="mt-3">
+          {journey.map((step, index) => {
+            const isDone = done[step.id]
+            const isCurrent = index === currentIndex
+            return (
+              <li key={step.id} className="flex items-center gap-4 border-b py-4 last:border-b-0">
+                <span className={cn('font-mono text-sm tabular-nums', isCurrent ? 'text-highlight' : 'text-muted-foreground')}>{pad(index + 1)}</span>
+                <div className="min-w-0 flex-1">
+                  <p className={cn('font-medium', !isDone && !isCurrent && 'text-muted-foreground')}>{step.label}</p>
+                  <p className="text-sm text-muted-foreground">{journeyDetail[step.id]}</p>
+                </div>
+                {isDone
+                  ? <span className="grid size-7 place-items-center rounded-full bg-success/15 text-success"><Check className="size-4" strokeWidth={2.5} /><span className="sr-only">Done</span></span>
+                  : isCurrent
+                    ? <span className="flex items-center gap-2 text-sm font-medium text-highlight"><span className="size-2 animate-pulse rounded-full bg-violet" aria-hidden="true" />Now</span>
+                    : <span className="text-sm text-muted-foreground" aria-hidden="true">—</span>}
+              </li>
+            )
+          })}
+        </ol>
+      </section>
 
       {/* Support */}
-      <SectionTitle>Need support?</SectionTitle>
-      <div className="rounded-2xl border bg-card p-2">
-        {supportContacts.map((contact) => {
-          const Wrapper = contact.href ? 'a' : 'div'
-          return (
-            <Wrapper key={contact.label} {...(contact.href ? { href: contact.href } : {})}
-              className={cn('flex items-center gap-3 rounded-xl p-3', contact.href && 'hover:bg-accent')}>
-              <LifeBuoy className="size-5 shrink-0 text-highlight" aria-hidden="true" />
-              <span className="min-w-0 flex-1">
-                <strong className="block text-sm">{contact.label}</strong>
-                <span className="text-sm text-muted-foreground">{contact.detail}</span>
-              </span>
-              <span className={cn('font-display font-bold', contact.value.length > 5 ? 'text-sm' : 'text-lg')}>{contact.value}</span>
-            </Wrapper>
-          )
-        })}
-      </div>
-      <p className="mt-3 flex items-start gap-2 text-sm text-muted-foreground">
-        <NotebookPen className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
-        This app is for learning and advocacy. It is not a reporting service, so please don&apos;t record personal incidents here.
-      </p>
+      <section className="mt-10" aria-labelledby="support">
+        <h2 id="support" className="text-2xl font-semibold">Need support?</h2>
+        <div className="mt-4 divide-y overflow-hidden rounded-2xl border bg-card">
+          {supportContacts.map((contact) => {
+            const Row = contact.href ? 'a' : 'div'
+            return (
+              <Row key={contact.label} {...(contact.href ? { href: contact.href } : {})}
+                className={cn('flex items-center gap-4 px-4 py-3.5', contact.href && 'transition-colors hover:bg-accent')}>
+                <div className="min-w-0 flex-1">
+                  <p className="font-medium">{contact.label}</p>
+                  <p className="text-sm text-muted-foreground">{contact.detail}</p>
+                </div>
+                <span className="font-mono text-[0.95rem] tabular-nums">{contact.value}</span>
+                {contact.href && <ArrowUpRight className="size-4 text-muted-foreground" aria-hidden="true" />}
+              </Row>
+            )
+          })}
+        </div>
+        <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
+          This app is for learning and advocacy, not for reporting incidents. Please don&apos;t record personal stories here.
+        </p>
+      </section>
     </div>
   )
 }

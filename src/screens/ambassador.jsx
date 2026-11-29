@@ -41,9 +41,9 @@ export function Ambassador() {
       <PageHeader eyebrow="Recognition" title="Congratulations, Ambassador" className="no-print"
         description="Save or print your certificate, then use your skills to lead a mission." />
 
-      <article className="relative overflow-hidden rounded-3xl border-2 border-primary/40 bg-card p-2 shadow-[0_20px_60px_-25px_var(--glow)] print:border-black print:shadow-none" aria-label="Ambassador certificate">
-        <div className="relative rounded-[1.25rem] border border-dashed border-primary/50 px-5 py-10 text-center sm:px-10">
-          <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-40 bg-radial-[at_50%_0%] from-primary/20 to-transparent to-70%" />
+      <article className="relative overflow-hidden rounded-3xl border-2 border-violet/40 bg-card p-2 shadow-[0_20px_60px_-25px_var(--glow)] print:border-black print:shadow-none" aria-label="Ambassador certificate">
+        <div className="relative rounded-[1.25rem] border border-dashed border-violet/50 px-5 py-10 text-center sm:px-10">
+          <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-40 bg-radial-[at_50%_0%] from-violet/20 to-transparent to-70%" />
           <div className="relative mx-auto w-fit"><IconTile icon={ShieldCheck} size="lg" active /></div>
           <p className="relative mt-6 text-xs font-bold uppercase tracking-[0.2em] text-muted-foreground">Certificate of recognition</p>
           <p className="relative mt-5 text-muted-foreground">This recognises</p>

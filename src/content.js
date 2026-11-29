@@ -443,9 +443,9 @@ export const activityTypes = [
 ]
 
 export const supportContacts = [
-  { label: 'Gender-based violence helpline', value: '1195', detail: 'Free, 24 hours (Kenya)', href: 'tel:1195' },
-  { label: 'Report scam SMS (Safaricom)', value: '333', detail: 'Forward the scam message', href: null },
-  { label: 'National KE-CIRT/CC', value: 'ke-cirt.go.ke', detail: 'Cyber incident reporting', href: 'https://www.ke-cirt.go.ke' },
+  { label: 'GBV helpline', value: '1195', detail: 'Gender-based violence, free 24/7', href: 'tel:1195' },
+  { label: 'Report scam SMS', value: '333', detail: 'Forward the message (Safaricom)', href: null },
+  { label: 'KE-CIRT/CC', value: 'Website', detail: 'National cyber incident reporting', href: 'https://www.ke-cirt.go.ke' },
 ]
 
 export const journey = [
